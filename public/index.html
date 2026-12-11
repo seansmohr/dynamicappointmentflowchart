@@ -273,7 +273,7 @@ const OUT={
   const read=[S.goals&&'their goals',S.chsC==='yes'&&'the cancer, heart attack and stroke concern',S.snfC==='yes'&&'the skilled nursing concern',S.dental==='yes'&&k==='ms'&&'dental'].filter(Boolean);const lst=read.length>1?read.slice(0,-1).join(', ')+' and '+read[read.length-1]:read.join('');
   return`<div class="say">"Based on everything you shared today${lst?', including '+esc(lst):''}, my formal recommendation is the <b>${name}</b>${u.a&&x.u?` with umbrella coverage for about <b>${fmt(x.u)} a month</b>`:''}, about <b>${fmt(x.t)} a month</b> in total."</div><span class="hint">Pause. The first one to talk loses.</span>`},
  t65Steps:()=>{const d=dates(),u=umb(),k=S.lean||'ms',x=u[k];const sc=S.ss==='yes'?'B':'A';
-  const plan=k==='ms'?'Supplement':'Advantage';const mo=sc==='A'?2:(k==='ms'?6:3);const by=d?new Date(d.b65.getFullYear(),d.b65.getMonth()-mo,d.b65.getDate()):null;
+  const plan=k==='ms'?'Supplement':'Advantage';const mo=2;const by=d?new Date(d.b65.getFullYear(),d.b65.getMonth()-mo,d.b65.getDate()):null;
   const s1=u.a?`We get your umbrella coverage set up today.${x.u?` <span class="hint">(Umbrella quoted: ${fmt(x.u)} a month.)</span>`:''}`:'<i>No umbrella on this call (ancillary not allowed). Skip to step 2.</i>';
   const s2=sc==='A'?`We manually enroll you into Original Medicare Parts A and B 3 months before your birth month${d?` (${due(d.ab)})`:''}. It takes about 10 minutes.`:'You\'re on Social Security, so you\'ll be enrolled into Parts A and B automatically. We just confirm it\'s all set.';
   const s3=`We enroll you into your ${plan} ${mo} months before your 65th birthday${by?` (${due(by)})`:''}.`;
