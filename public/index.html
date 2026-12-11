@@ -197,8 +197,7 @@ const FLOW=[
  {k:'eduMA',l:'Medicare Advantage education',cue:'All-in-one: health, drugs, dental, vision, hearing. Lower premiums, but copays and coinsurance, so never without umbrella. Networks, referrals, prior auths.',s:'eduMA',type:'chk',c:'Covered'},
  {h:'Part 2, T65: pricing on the paper',s:'t65'},
  {l:'Supplement vs Advantage',cue:'Read the left side, then the right side. Lines are ticked from the CNA answers. Type each price you quote, and untick a line to drop it.',s:'t65',type:'price'},
- {k:'hhc',l:'Umbrella too much? Pivot recovery care to home health care',cue:'"Would you prefer to recover in a facility or the comfort of your own home?" Home: swap recovery care for home health care. Pitch: $164,250 minimum coverage, up to 2 services a day, $6,000 homemaker benefit, up to $900 a year drug reimbursement, $150 wellness rider. Give the price, then stop talking.',s:'t65anc',type:'opt',o:YN},
- {k:'hhcP',l:'Umbrella total with home health care',s:'hhc',type:'money'},
+ {k:'hhc',l:'Umbrella too much? Pivot recovery care to home health care',cue:'"Would you prefer to recover in a facility or the comfort of your own home?" Home: recovery care comes off the paper and you type the home health care price there. Pitch: $164,250 minimum coverage, up to 2 services a day, $6,000 homemaker benefit, up to $900 a year drug reimbursement, $150 wellness rider. Give the price, then stop talking.',s:'t65anc',type:'opt',o:YN},
  {k:'lean',l:'Which way are they leaning now?',cue:'Pause and let them answer, then confirm. Then ask: "Can I make a recommendation for you?"',s:'t65',type:'opt',o:[['ms','Supplement'],['ma','Advantage']]},
  {l:'Formal recommendation',s:'t65',type:'out',out:'t65Rec'},
  {h:'Part 2, T65: 3-step close',s:'t65'},
@@ -236,10 +235,10 @@ const FLOW=[
 function umb(){const a=!noAnc();
  const auto={d:S.dental==='yes',c:S.chsC==='yes',r:S.snfC==='yes'};
  const on=k=>a&&!!(S['u_'+k]??auto[k]);
- const hh=a&&S.hhc==='yes'&&S.hhcP!==undefined&&S.hhcP!=='';
- const ms={g:num('planG'),pdp:S.pdp===undefined?10:num('pdp'),d:on('d')?num('pD_ms'):0,c:on('c')?num('pC_ms'):0,r:on('r')?num('pR_ms'):0};
- const ma={p:num('mapd'),c:on('c')?num('pC_ma'):0,r:on('r')?num('pR_ma'):0};
- ms.u=hh?num('hhcP'):ms.d+ms.c+ms.r;ma.u=hh?num('hhcP'):ma.c+ma.r;
+ const hh=a&&S.hhc==='yes',rc=k=>hh?num('hhcP'):(on('r')?num(k):0);
+ const ms={g:num('planG'),pdp:S.pdp===undefined?10:num('pdp'),d:on('d')?num('pD_ms'):0,c:on('c')?num('pC_ms'):0,r:rc('pR_ms')};
+ const ma={p:num('mapd'),c:on('c')?num('pC_ma'):0,r:rc('pR_ma')};
+ ms.u=ms.d+ms.c+ms.r;ma.u=ma.c+ma.r;
  ms.t=ms.g+ms.pdp+ms.u;ma.t=ma.p+ma.u;return{ms,ma,on,a,hh}}
 const OUT={
  zipNote:()=>S.zip?(isCA()?'<span class="hint warn">California zip. If they are 65 or older, pitch Medicare only, no ancillary.</span>':''):'',
@@ -282,13 +281,15 @@ function field(r){const k=r.k,v=S[k];
    <div class="line">Drug plan (PDP)<span class="money"><input type="number" min="0" step="any" data-k="pdp" value="${esc(S.pdp??10)}"></span></div>
    <div class="line"><label class="ck"><input type="checkbox" data-u="d">Dental</label><span class="money"><input type="number" min="0" step="any" data-k="pD_ms" value="${esc(S.pD_ms)}"></span></div>
    <div class="line"><label class="ck"><input type="checkbox" data-u="c">Cancer, heart attack, stroke</label><span class="money"><input type="number" min="0" step="any" data-k="pC_ms" value="${esc(S.pC_ms)}"></span></div>
-   <div class="line"><label class="ck"><input type="checkbox" data-u="r">Recovery care</label><span class="money"><input type="number" min="0" step="any" data-k="pR_ms" value="${esc(S.pR_ms)}"></span></div>
+   <div class="line rcl"><label class="ck"><input type="checkbox" data-u="r">Recovery care</label><span class="money"><input type="number" min="0" step="any" data-k="pR_ms" value="${esc(S.pR_ms)}"></span></div>
+   <div class="line hhl">Home health care<span class="money"><input type="number" min="0" step="any" data-k="hhcP" value="${esc(S.hhcP)}"></span></div>
    <div class="tot"><span>Total<small data-p="msu"></small></span><span data-p="mst"></span></div></div>
   <div><h4>Advantage</h4>
    <div class="line">MAPD premium<span class="money"><input type="number" min="0" step="any" data-k="mapd" value="${esc(S.mapd??0)}"></span></div>
    <div class="line">Dental, vision, hearing, drugs<span>included</span></div>
    <div class="line"><label class="ck"><input type="checkbox" data-u="c">Cancer, heart attack, stroke</label><span class="money"><input type="number" min="0" step="any" data-k="pC_ma" value="${esc(S.pC_ma)}"></span></div>
-   <div class="line"><label class="ck"><input type="checkbox" data-u="r">Recovery care</label><span class="money"><input type="number" min="0" step="any" data-k="pR_ma" value="${esc(S.pR_ma)}"></span></div>
+   <div class="line rcl"><label class="ck"><input type="checkbox" data-u="r">Recovery care</label><span class="money"><input type="number" min="0" step="any" data-k="pR_ma" value="${esc(S.pR_ma)}"></span></div>
+   <div class="line hhl">Home health care<span data-p="hhcm"></span></div>
    <div class="tot"><span>Total<small data-p="mau"></small></span><span data-p="mat"></span></div></div></div>`;
  case'pkg':return`<div class="pkgs">${Object.entries(PKG).map(([id,p])=>`<label class="pkg ${id[0]}"><input type="radio" name="pkg" data-k="pkg" value="${id}" ${S.pkg===id?'checked':''}><b>${p.n}</b><em>${fmt(p.p)}/mo</em><span>${fmt(p.c)} cancer + ${fmt(p.h)} heart attack and stroke</span><span>${fmt(p.c+p.h)} total benefit</span></label>`).join('')}</div>`;
  default:return'';}}
@@ -306,7 +307,8 @@ function update(){
  /* pricing */
  const u=umb(),P=(k,h)=>document.querySelectorAll(`[data-p="${k}"]`).forEach(e=>e.innerHTML=h);
  document.querySelectorAll('[data-u]').forEach(c=>{c.checked=u.on(c.dataset.u);c.disabled=!u.a});
- P('msu',!u.a?'no ancillary':`umbrella ${fmt(u.ms.u)}${u.hh?' with home health care':''}`);P('mst',fmt(u.ms.t)+'/mo');P('mau',!u.a?'no ancillary':`umbrella ${fmt(u.ma.u)}${u.hh?' with home health care':''}`);P('mat',fmt(u.ma.t)+'/mo');
+ document.querySelectorAll('.rcl').forEach(e=>e.classList.toggle('hide',u.hh));document.querySelectorAll('.hhl').forEach(e=>e.classList.toggle('hide',!u.hh));P('hhcm',fmt(num('hhcP')));
+ P('msu',!u.a?'no ancillary':`umbrella ${fmt(u.ms.u)}`);P('mst',fmt(u.ms.t)+'/mo');P('mau',!u.a?'no ancillary':`umbrella ${fmt(u.ma.u)}`);P('mat',fmt(u.ma.t)+'/mo');
  /* missing marks on visible required rows */
  const req=['zip','dob','work','chs'];
  document.querySelectorAll('.row').forEach(el=>el.classList.toggle('miss',req.includes(el.dataset.rk)&&!S[el.dataset.rk]));
