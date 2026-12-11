@@ -92,7 +92,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mute);font-s
   <div class="brand">MOHR<small>Appointment flow chart</small></div>
   <div class="chips" id="chips"></div>
   <div class="tools">
-   <select id="routeSel" aria-label="Route"><option value="">Route: auto</option><option value="t65">Route: T65</option><option value="emp">Route: Employer</option><option value="onmed">Route: On Medicare</option></select>
+   <select id="routeSel" aria-label="Route"><option value="">Route: auto</option><option value="t65">Part 2: T65</option><option value="emp">Part 3: Employer</option><option value="onmed">Part 4: On Medicare</option></select>
    <button class="main" id="copyBtn" type="button">Copy call notes</button>
    <button id="newBtn" type="button">New call</button>
   </div>
@@ -152,7 +152,7 @@ const SHOW={
 
 /* ---------- flow definition: sections on the left, answers on the right ---------- */
 const FLOW=[
-{id:'open',t:'Opening',rows:[
+{id:'open',t:'Part 1: Opening',rows:[
  {k:'client',l:'Client name',type:'txt'},
  {k:'agent',l:'Agent',type:'txt'},
  {k:'webinar',l:'Made it through the webinar?',cue:'Either way: the webinar is a general overview, and this call dives into their specific situation.',type:'opt',o:[['yes','Yes'],['part','Part of it'],['no','No']]}]},
@@ -167,7 +167,7 @@ const FLOW=[
 {id:'goals',t:"Client's goals",rows:[
  {k:'goals',l:'What do they want to accomplish today?',cue:'Write it down, repeat it back, ask "anything else?" until they have nothing left. Park the questions here, do not answer them yet.',type:'area'},
  {k:'goalsok',l:'Repeated back and confirmed',type:'chk',c:'Confirmed'}]},
-{id:'cna',t:'Client needs assessment',rows:[
+{id:'cna',t:'Part 1: Client needs assessment',rows:[
  {k:'zip',l:'Zip code',cue:'Repeat it back.',type:'txt',im:'numeric',out:'zipNote'},
  {k:'dob',l:'Date of birth',type:'date',out:'ageNote'},
  {k:'work',l:'Current situation',cue:'Still working, retired, what does that look like?',type:'opt',o:[['working','Still working'],['retired','Retired']]},
@@ -202,33 +202,33 @@ const FLOW=[
  {k:'wrap',l:'CNA wrapped',cue:'"That wraps up the needs assessment. Now we\'ll walk through your options and the questions you had at the beginning."',type:'chk',c:'Done'}]},
 {id:'rec',t:'Recommendation',out:'recHead',rows:[
  /* ---- T65 ---- */
- {h:'T65 route: Medicare education',s:'t65'},
+ {h:'Part 2, T65: Medicare education',s:'t65'},
  {k:'lean0',l:'Familiar with Med Supp vs Medicare Advantage? Leaning?',cue:'Leaning one way: Part A and B summary plus that education only. Not familiar: cover both.',s:'t65',type:'opt',o:[['ms','Leaning Med Supp'],['ma','Leaning Advantage'],['nf','Not familiar']]},
  {k:'eduAB',l:'Part A and B summary',cue:'A is hospital and premium free. B is medical with the premium from the CNA. Alone they leave the hospital deductible and 20% coinsurance with no max out of pocket.',s:'t65',type:'chk',c:'Covered'},
  {k:'paper',l:'Paper and pen, line down the middle',cue:'Supplement on the left, Advantage on the right. Start on the left.',s:'t65',type:'chk',c:'Done'},
  {k:'eduMS',l:'Med Supp education',cue:'Extra premium on top of Part B, most comprehensive. No networks, referrals or prior auths. $283 deductible then Medicare-approved costs at 100%. Dental and a drug plan are separate. One-time window with no underwriting.',s:'eduMS',type:'chk',c:'Covered'},
  {k:'eduMA',l:'Medicare Advantage education',cue:'All-in-one: health, drugs, dental, vision, hearing. Lower premiums, but copays and coinsurance, so never without umbrella. Networks, referrals, prior auths.',s:'eduMA',type:'chk',c:'Covered'},
- {h:'T65 route: pricing on the paper',s:'t65'},
+ {h:'Part 2, T65: pricing on the paper',s:'t65'},
  {l:'Supplement vs Advantage',cue:'Read the left side, then the right side. Umbrella lines come from the CNA answers. Untick to drop a line.',s:'t65',type:'price'},
  {k:'hhc',l:'Umbrella too much? Pivot recovery care to home health care',cue:'"Would you prefer to recover in a facility or the comfort of your own home?" Home: swap recovery care for home health care.',s:'t65anc',type:'opt',o:YN},
  {k:'hhcP',l:'Home health care monthly price',s:'hhc',type:'money'},
  {k:'lean',l:'Which way are they leaning now?',cue:'Pause and let them answer, then confirm.',s:'t65',type:'opt',o:[['ms','Supplement'],['ma','Advantage']]},
  {l:'Formal recommendation',s:'t65',type:'out',out:'t65Rec'},
- {h:'T65 route: 3-step close',s:'t65'},
+ {h:'Part 2, T65: 3-step close',s:'t65'},
  {l:'Write these 3 steps down',cue:'Scenario comes from Social Security status and dates from the date of birth.',s:'t65',type:'out',out:'t65Steps'},
  {k:'whyNow',l:'Why now',cue:'Get approved through underwriting with time to pivot. Rate locks at today\'s age. A few quick health questions.',s:'t65',type:'chk',c:'Covered'},
  /* ---- Employer ---- */
- {h:'Employer route: recommendation 1, delay Medicare',s:'emp'},
+ {h:'Part 3, Employer: recommendation 1, delay Medicare',s:'emp'},
  {l:'Delay Part A and Part B entirely',cue:'Their employer plan is strong and the premiums are low.',s:'emp',type:'out',out:'empRec1'},
  {k:'penalty',l:'No penalty: creditable coverage',cue:'"You won\'t be penalized for delaying Medicare since you have creditable coverage with your employer. Are we clear on that?"',s:'emp',type:'chk',c:'Confirmed'},
  {k:'l564',l:'CMS L564 explained',cue:'When they retire or lose the coverage: take CMS L564 to HR, then submit it with the Part A and B application.',s:'emp',type:'chk',c:'Confirmed'},
- {h:'Employer route: recommendation 2, cover the gaps',s:'empAnc'},
+ {h:'Part 3, Employer: recommendation 2, cover the gaps',s:'empAnc'},
  {l:'Reiterate their exposure',cue:'Step 1 and 2: their max out of pocket plus possible lost income in a bad health year.',s:'empAnc',type:'out',out:'moopSay'},
  /* ---- On Medicare ---- */
- {h:'On Medicare route: recommendation 1, stay where they are',s:'onmed'},
+ {h:'Part 4, On Medicare: recommendation 1, stay where they are',s:'onmed'},
  {l:'Stay on their current Medicare plan',cue:'Research their plan first. Strong plan in their area and treating them well: don\'t change it.',s:'onmed',type:'out',out:'omRec1'},
  {k:'omStrong',l:'Plan checked and still strong in their area?',s:'onmed',type:'opt',o:YN,out:'omNote'},
- {h:'On Medicare route: recommendation 2, cover what Medicare doesn\'t',s:'onmedAnc'},
+ {h:'Part 4, On Medicare: recommendation 2, cover what Medicare doesn\'t',s:'onmedAnc'},
  {k:'reframe',l:'Step 1: the reframe',cue:'Medicare only pays for what Medicare approves. Many costs of cancer, heart attack or stroke aren\'t approved on any plan.',s:'onmedAnc',type:'chk',c:'Done'},
  {k:'real',l:'Step 2: make it real',cue:'Advanced treatment, medication, extra testing, bills that keep coming. "If that happened next month, where would that money come from?" Pause.',s:'onmedAnc',type:'chk',c:'Done'},
  /* ---- shared Gold / Silver / Bronze ---- */
@@ -257,7 +257,7 @@ const OUT={
  zipNote:()=>S.zip?(isCA()?'<span class="hint warn">California zip. If they are 65 or older, pitch Medicare only, no ancillary.</span>':''):'',
  ageNote:()=>{const a=age(),d=dates();if(a===null)return'';return`<span class="hint">Age ${a}. Turns 65 on ${fd(d.b65)}. Medicare effective ${fd(d.eff)}.</span>`},
  empNote:()=>S.emp20==='no'?'<span class="hint warn">20 or fewer employees: Medicare is usually primary, so delaying Part B can bring a penalty. The script doesn\'t cover this case, so the call stays on the T65 route.</span>':'',
- recHead:()=>({t65:' · T65',emp:' · Employer',onmed:' · On Medicare'}[route()]||' · finish the CNA'),
+ recHead:()=>({t65:' · Part 2, T65',emp:' · Part 3, Employer',onmed:' · Part 4, On Medicare'}[route()]||' · finish the CNA'),
  t65Rec:()=>{const u=umb(),k=S.lean;if(!k)return'<span class="hint">Pick the way they lean to build the recommendation.</span>';
   const x=u[k];const name=k==='ms'?'Medicare Supplement Plan G plus a drug plan':'Medicare Advantage plan';
   const read=[S.goals&&'their goals',S.chsC==='yes'&&'the cancer, heart attack and stroke concern',S.snfC==='yes'&&'the skilled nursing concern',S.dental==='yes'&&k==='ms'&&'dental'].filter(Boolean);const lst=read.length>1?read.slice(0,-1).join(', ')+' and '+read[read.length-1]:read.join('');
@@ -328,7 +328,7 @@ function update(){
   const a=document.querySelector(`[data-n="${sec.id}"]`);a.classList.toggle('done',ks.length>0&&ks.every(x=>S[x.k]))});
  /* chips */
  const a=age(),c=[];
- c.push(`<span class="chip route">${{t65:'T65',emp:'Employer',onmed:'On Medicare'}[r]||'Route: finish CNA'}${S.routeOverride?' (set by hand)':''}</span>`);
+ c.push(`<span class="chip route">${{t65:'Part 2: T65',emp:'Part 3: Employer',onmed:'Part 4: On Medicare'}[r]||'Route: finish CNA'}${S.routeOverride?' (set by hand)':''}</span>`);
  if(S.client)c.push(`<span class="chip">${esc(S.client)}</span>`);
  if(a!==null)c.push(`<span class="chip">Age ${a}</span>`);
  if(isCA())c.push('<span class="chip">California</span>');
@@ -344,7 +344,7 @@ function update(){
  else if(noAnc())warn.push('California and 65 or older: no ancillary products. Pitch Medicare only.');
  $('#gates').innerHTML=(bad.length?`<div class="gate bad">Stop<ul>${bad.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'')+(warn.length?`<div class="gate warn">Heads up<ul>${warn.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'');}
 function notes(){
- const lines=[`Mohr appointment notes · ${new Date().toLocaleDateString('en-US')}`,`Route: ${{t65:'T65',emp:'Employer',onmed:'On Medicare'}[route()]||'not set'}`];
+ const lines=[`Mohr appointment notes · ${new Date().toLocaleDateString('en-US')}`,`Route: ${{t65:'Part 2, T65',emp:'Part 3, Employer',onmed:'Part 4, On Medicare'}[route()]||'not set'}`];
  FLOW.forEach(sec=>{const out=[];sec.rows.forEach(r=>{if(!r.k||r.type==='out')return;const el=document.querySelector(`[data-rk="${r.k}"]`);if(!el||el.classList.contains('hide'))return;let v=S[r.k];if(v===undefined||v==='')return;
   if(r.type==='chk')v=v?r.c:'';else if(r.type==='opt')v=(r.o.find(o=>o[0]===v)||[,v])[1];else if(r.type==='money')v=fmt(num(r.k));else if(r.type==='pkg')v=PKG[v]?.n;
   if(v)out.push(`- ${r.l}: ${v}`)});
