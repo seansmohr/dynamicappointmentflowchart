@@ -68,6 +68,7 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,label:focus-with
 .line .ck{min-height:36px;padding:4px 10px;font-size:14px}
 .line input{max-width:110px;min-height:36px;padding:6px 8px 6px 22px}.line .money{max-width:110px}.line .money::before{top:7px}
 .tot{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;display:flex;justify-content:space-between;font-weight:700;font-size:20px}
+.cmp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:6px 10px;align-items:baseline;font-size:14.5px;margin-bottom:6px}.cmp b{font-size:12.5px;color:var(--mute);font-weight:600}.cmp strong{font-size:18px}.cmp .big{font-size:20px}
 .tot small{font-size:13px;font-weight:500;color:var(--mute);display:block}
 .pkgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
 .pkg{border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;position:relative}
@@ -183,8 +184,8 @@ const FLOW=[
  {k:'snf',l:'Personal or family history with skilled nursing?',cue:'Also ask if they know how that coverage works with Medicare.',type:'opt',o:YN},
  {k:'snfEdu',l:'Explained how SNF works with Medicare',cue:'Covered up to day 100 with a 3-day hospital stay and signs of improvement, then all costs are theirs. People drain 401ks and sell homes.',type:'chk',c:'Explained'},
  {k:'snfC',l:'Is that potential cost a concern?',cue:'"We\'ll come back to that in greater detail."',type:'opt',o:YN},
- {k:'income',l:'Household income',cue:'Part B premium depends on household income. On Medicare stops before this question.',s:'notOnmed',type:'txt'},
- {k:'partb',l:'Their Part B premium',cue:'From the income chart.',s:'notOnmed',type:'money'},
+ {k:'income',l:'Household income',cue:'Part B premium depends on household income. Employer and On Medicare stop before this question.',s:'t65',type:'txt'},
+ {k:'partb',l:'Their Part B premium',cue:'From the income chart.',s:'t65',type:'money'},
  {k:'wrap',l:'CNA wrapped',cue:'"So that wraps up the needs assessment. Now we\'re going to walk through your options and answer the questions you had at the beginning."',type:'chk',c:'Done'}]},
 {id:'rec',t:'Recommendation',out:'recHead',rows:[
  {k:'routeOverride',l:'Route the recommendation',cue:'Pick where the call goes before you recommend. On Medicare skips the Part B and T65 steps.',type:'opt',o:[['t65','Part 2: T65'],['emp','Part 3: Employer'],['onmed','Part 4: On Medicare']],out:'routeNote'},
@@ -196,8 +197,8 @@ const FLOW=[
  {k:'eduMS',l:'Med Supp education',cue:'Extra premium on top of Part B, most comprehensive. No networks, referrals or prior auths. $292 deductible then Medicare-approved costs at 100%. Non-approved costs are what the umbrella is for. Dental and a drug plan are separate.',s:'eduMS',type:'chk',c:'Covered'},
  {k:'eduMA',l:'Medicare Advantage education',cue:'All-in-one: health, drugs, dental, vision, hearing. Lower premiums, but copays and coinsurance, so never without umbrella. Networks, referrals, prior auths.',s:'eduMA',type:'chk',c:'Covered'},
  {h:'Part 2, T65: pricing on the paper',s:'t65'},
- {l:'Supplement vs Advantage',cue:'Read the left side, then the right side. Lines are ticked from the CNA answers. Type each price you quote, and untick a line to drop it.',s:'t65',type:'price'},
- {k:'hhc',l:'Umbrella too much? Pivot recovery care to home health care',cue:'"Would you prefer to recover in a facility or the comfort of your own home?" Home: swap recovery care for home health care and price it below. Pitch: $164,250 minimum coverage, up to 2 services a day, $6,000 homemaker benefit, up to $900 a year drug reimbursement, $150 wellness rider. Give the price, then stop talking.',s:'t65anc',type:'opt',o:YN},
+ {l:'Supplement vs Advantage',cue:'Read the left side, then the right side. Lines are ticked from the CNA answers. Type each price you quote, and untick a line to drop it. Quote Aetna: $20,000 cancer, $20,000 heart attack and stroke, recovery care $400 benefit, 360 days, 0-day elimination. No recovery care in the state: Hospital Indemnity Flex.',s:'t65',type:'price'},
+ {k:'hhc',l:'Umbrella too much? Pivot recovery care to home health care',cue:'"Would you prefer to recover in a facility or the comfort of your own home?" Home: swap recovery care for home health care (Manhattan Life Home Healthcare Enhanced Deluxe with the Annual Wellness Benefit Rider) and price it below. Pitch: $164,250 minimum coverage, up to 2 services a day, $6,000 homemaker benefit, up to $900 a year drug reimbursement, $150 wellness rider. Give the price, then stop talking.',s:'t65anc',type:'opt',o:YN},
  {k:'hhcP',l:'Home health care price',cue:'Monthly price you quote for home health care. It replaces recovery care.',s:'hhc',type:'money'},
  {l:'Umbrella with home health care',cue:'"So for all of that, assuming we qualify, that will bring your total umbrella price down to..." Then stop talking.',s:'hhc',type:'out',out:'hhcTot'},
  {k:'lean',l:'Which way are they leaning now?',cue:'Pause and let them answer, then confirm. Then ask: "Can I make a recommendation for you?"',s:'t65',type:'opt',o:[['ms','Supplement'],['ma','Advantage']]},
@@ -211,17 +212,24 @@ const FLOW=[
  {k:'penalty',l:'No penalty: creditable coverage',cue:'"You won\'t be penalized for delaying Medicare since you have creditable coverage with your employer. Are we clear on that?"',s:'emp',type:'chk',c:'Confirmed'},
  {k:'l564',l:'CMS L564 explained',cue:'When they retire or lose the coverage: take CMS L564 to HR, then submit it with the Part A and B application.',s:'emp',type:'chk',c:'Confirmed'},
  {h:'Part 3, Employer: recommendation 2, cover the gaps',s:'empAnc'},
- {l:'Reiterate their exposure',cue:'Step 1 and 2: their max out of pocket plus possible lost income in a bad health year.',s:'empAnc',type:'out',out:'moopSay'},
+ {k:'eReframe',l:'Step 1: the reframe',cue:'"Your employer plan pays your doctors and your hospital. But it only pays for things your insurance approves." A lot of the costs of cancer, heart attack or stroke aren\'t approved.',s:'empAnc',type:'chk',c:'Done'},
+ {k:'eReal',l:'Step 2: make it real',cue:'Advanced treatments, medication costs, extra testing, bills that keep coming. "Would you want the best treatment available or just what your insurance covers?"',s:'empAnc',type:'opt',o:[['best','Best treatment'],['ins','What insurance covers']],out:'bestNote'},
+ {k:'eAssets',l:'Draining assets',cue:'"After meeting with thousands of clients, one of the worst things that can happen is our clients draining their assets to pay for treatment, wouldn\'t you agree?" Pause.',s:'empAnc',type:'chk',c:'Done'},
+ {k:'eBridge',l:'Step 3: the bridge',cue:'"That\'s where our Gold, Silver and Bronze options come in, so you don\'t use your own assets to pay for these kinds of treatments." Have them write down Gold, Silver and Bronze.',s:'empAnc',type:'chk',c:'Done'},
  /* ---- On Medicare ---- */
  {h:'Part 4, On Medicare: recommendation 1, stay where they are',s:'onmed'},
  {l:'Stay on their current Medicare plan',cue:'Research their plan first. Strong plan in their area and treating them well: don\'t change it.',s:'onmed',type:'out',out:'omRec1'},
  {k:'omStrong',l:'Plan checked and still strong in their area?',s:'onmed',type:'opt',o:YN,out:'omNote'},
  {h:'Part 4, On Medicare: recommendation 2, cover what Medicare doesn\'t',s:'onmedAnc'},
+ {l:'Before you pitch umbrella',cue:'Never pitch ancillary to Medi-Cal or dual-eligible clients.',s:'onmedAnc',type:'out',out:'none'},
  {k:'reframe',l:'Step 1: the reframe',cue:'Medicare only pays for what Medicare approves. Many costs of cancer, heart attack or stroke aren\'t approved on any plan.',s:'onmedAnc',type:'chk',c:'Done'},
- {k:'real',l:'Step 2: make it real',cue:'Advanced treatment, medication, extra testing, bills that keep coming. "If that happened next month, where would that money come from?" Pause.',s:'onmedAnc',type:'chk',c:'Done'},
+ {k:'real',l:'Step 2: make it real',cue:'Advanced treatments, medication costs, extra testing, bills that keep coming. "Would you want the best treatment available or just what your insurance covers?"',s:'onmedAnc',type:'opt',o:[['best','Best treatment'],['ins','What insurance covers']],out:'bestNote2'},
+ {k:'oAssets',l:'Draining assets',cue:'"After meeting with thousands of clients, one of the worst things that can happen is our clients draining their assets to pay for treatment, wouldn\'t you agree?" Pause.',s:'onmedAnc',type:'chk',c:'Done'},
+ {k:'oBridge',l:'Step 3: the bridge',cue:'"That\'s what our Gold, Silver and Bronze options come in, so you don\'t use your own assets to pay for these kinds of treatments." Have them write down Gold, Silver and Bronze.',s:'onmedAnc',type:'chk',c:'Done'},
  /* ---- shared Gold / Silver / Bronze ---- */
  {l:'Gold, Silver and Bronze',cue:'Have them write each one down and confirm before the next.',s:'anc',hideFor:'t65',type:'pkg'},
- {k:'whyPkg',l:'Frame the why',cue:'Health and age are working for them: best chance to qualify and the lowest rate, locked in for good.',s:'anc',hideFor:'t65',type:'chk',c:'Covered'}]},
+ {k:'whyPkg',l:'Explain the why',cue:'Health and age are working for them: best chance to qualify and the lowest rate, locked in for good.',s:'anc',hideFor:'t65',type:'chk',c:'Covered'},
+ {k:'whatPkg',l:'Explain the what',cue:'On a cancer, heart attack or stroke diagnosis, the plan sends a check for the benefit amount they picked, to use for anything. We recommend the medical costs, but they could take a trip to the Bahamas.',s:'anc',hideFor:'t65',type:'chk',c:'Covered'}]},
 {id:'close',t:'Close and next steps',rows:[
  {k:'commit',l:'Commitment',cue:'"Which option can you comfortably afford?" Then assume the close.',type:'out',out:'commitSay'},
  {k:'addr',l:'Address for policy packets taken',cue:'"What\'s a good address to send policy packets and information?"',type:'chk',c:'Done'},
@@ -249,19 +257,26 @@ const OUT={
  ageNote:()=>{const a=age(),d=dates();if(a===null)return'';return`<span class="hint">Age ${a}. Turns 65 on ${fd(d.b65)}. Medicare effective ${fd(d.eff)}.</span>`},
  empNote:()=>S.emp20==='no'?'<span class="hint warn">20 or fewer employees: Medicare is usually primary, so delaying Part B can bring a penalty. The script doesn\'t cover this case, so the call stays on Part 2, T65.</span>':'',
  routeNote:()=>{const a=autoRoute(),n={t65:'Part 2, T65',emp:'Part 3, Employer',onmed:'Part 4, On Medicare'};return S.routeOverride?'':(a?`<span class="hint">Suggested from the CNA: ${n[a]}. Press a button to confirm or change it.</span>`:'')},
- hhcTot:()=>{const u=umb();if(!S.hhcP)return'<span class="hint">Type the home health care price to see the new umbrella.</span>';
-  const c=(n,x,k)=>`<div${S.lean&&S.lean!==k?' style="opacity:.55"':''}><h4>${n}</h4><div class="line">Umbrella<b class="big">${fmt(x.uh)}/mo</b></div><div class="line">Total with the plan<b>${fmt(x.th)}/mo</b></div><span class="hint">Was ${fmt(x.ub)} with recovery care</span></div>`;
+ hhcTot:()=>{const u=umb();if(!S.hhcP)return'<span class="hint">Type the home health care price to compare totals.</span>';
+  const c=(n,x,k)=>{const sv=x.tb-x.th;return`<div${S.lean&&S.lean!==k?' style="opacity:.55"':''}><h4>${n}</h4>
+   <div class="cmp"><span></span><b>With recovery care</b><b>With home health care</b>
+   <span>Umbrella</span><span>${fmt(x.ub)}</span><span>${fmt(x.uh)}</span>
+   <span>Total a month</span><strong>${fmt(x.tb)}</strong><strong class="big">${fmt(x.th)}</strong></div>
+   <span class="hint">${sv>0?`Saves ${fmt(sv)} a month`:sv<0?`Costs ${fmt(-sv)} more a month`:'Same total'}</span></div>`};
   return`<div class="paper">${c('Supplement',u.ms,'ms')}${c('Advantage',u.ma,'ma')}</div>`},
+ none:()=>'',
+ bestNote:()=>S.eReal==='ins'?'<span class="say">"But if you had coverage in place that allows you to get the best treatment available, you would get the best treatment, right?"</span>':'',
+ bestNote2:()=>S.real==='ins'?'<span class="say">"But if you had coverage in place that allows you to get the best treatment available, you would get the best treatment, right?"</span>':'',
  recHead:()=>({t65:' · Part 2, T65',emp:' · Part 3, Employer',onmed:' · Part 4, On Medicare'}[route()]||' · finish the CNA'),
  t65Rec:()=>{const u=umb(),k=S.lean;if(!k)return'<span class="hint">Pick the way they lean to build the recommendation.</span>';
   const x=u[k];const name=k==='ms'?'Medicare Supplement Plan G plus a drug plan':'Medicare Advantage plan';
   const read=[S.goals&&'their goals',S.chsC==='yes'&&'the cancer, heart attack and stroke concern',S.snfC==='yes'&&'the skilled nursing concern',S.dental==='yes'&&k==='ms'&&'dental'].filter(Boolean);const lst=read.length>1?read.slice(0,-1).join(', ')+' and '+read[read.length-1]:read.join('');
   return`<div class="say">"Based on everything you shared today${lst?', including '+esc(lst):''}, my formal recommendation is the <b>${name}</b>${u.a&&x.u?` with umbrella coverage for about <b>${fmt(x.u)} a month</b>`:''}, about <b>${fmt(x.t)} a month</b> in total."</div><span class="hint">Pause. The first one to talk loses.</span>`},
  t65Steps:()=>{const d=dates(),u=umb(),k=S.lean||'ms',x=u[k];const sc=S.ss==='yes'?'B':'A';
-  const plan=k==='ms'?'Supplement':'Advantage';const by=d?(k==='ms'?d.ms:d.ma):null;
-  const s1=u.a&&x.u?`We get your umbrella coverage set up today for ${fmt(x.u)} a month.`:'<i>No umbrella on this call (ancillary not allowed). Skip to step 2.</i>';
+  const plan=k==='ms'?'Supplement':'Advantage';const mo=sc==='A'?2:(k==='ms'?6:3);const by=d?new Date(d.b65.getFullYear(),d.b65.getMonth()-mo,d.b65.getDate()):null;
+  const s1=u.a?`We get your umbrella coverage set up today.${x.u?` <span class="hint">(Umbrella quoted: ${fmt(x.u)} a month.)</span>`:''}`:'<i>No umbrella on this call (ancillary not allowed). Skip to step 2.</i>';
   const s2=sc==='A'?`We manually enroll you into Original Medicare Parts A and B 3 months before your birth month${d?` (${due(d.ab)})`:''}. It takes about 10 minutes.`:'You\'re on Social Security, so you\'ll be enrolled into Parts A and B automatically. We just confirm it\'s all set.';
-  const s3=`We enroll you into your ${plan} ${k==='ms'?'6':'3'} months before your 65th birthday${by?` (${due(by)})`:''}.`;
+  const s3=`We enroll you into your ${plan} ${mo} months before your 65th birthday${by?` (${due(by)})`:''}.`;
   return`<span class="hint">Scenario ${sc}: T65, ${sc==='A'?'not on':'on'} Social Security${S.lean?'':'. Pick the way they lean above'}.</span><ol class="steps"><li>${s1}</li><li>${s2}</li><li>${s3}</li></ol>${d?`<span class="hint">Medicare effective ${fd(d.eff)}.</span>`:''}`},
  empRec1:()=>`<div class="say">"Right now this transition to Medicare doesn't make much sense for you, so my first recommendation is to delay Part A and Part B entirely. You have a strong plan with ${esc(S.carrier)||'your employer'}${S.prem?` at ${fmt(num('prem'))} a month`:''}."</div>${S.emp20!=='yes'?'<span class="hint bad">Confirm over 20 employees before you say there\'s no penalty.</span>':''}`,
  moopSay:()=>`<div class="say">"Right now your employer plan has a max out of pocket of <b>${S.moop?fmt(num('moop')):'(max OOP)'}</b>. God forbid you have a bad health year, you'll very likely pay that for your healthcare, plus potentially lose income."</div>`,
@@ -269,7 +284,7 @@ const OUT={
  omNote:()=>S.omStrong==='no'?'<span class="hint warn">The script doesn\'t cover switching plans. Note why and flag it for Sean.</span>':'',
  commitSay:()=>{const r=route();if(noAnc())return'<span class="hint warn">No ancillary on this call. Commit them to the Medicare next steps only.</span>';
   if(r==='t65'){const k=S.lean;return k?`<span class="hint">${k==='ms'?'Supplement':'Advantage'} with umbrella, ${fmt(umb()[k].t)} a month in total.</span>`:'<span class="hint">Pick the way they lean in the recommendation.</span>'}
-  const p=PKG[S.pkg];const on=r==='emp'?'your employer coverage':'your Medicare plan';
+  const p=PKG[S.pkg];const on=r==='emp'?'your employer plan':'your Medicare plan';
   return`<div class="say">"Based on these prices, which option do you feel you can comfortably afford on top of ${on}?"</div>${p?`<span class="hint">Chose ${p.n}, ${fmt(p.p)} a month.</span>`:''}`}
 };
 
