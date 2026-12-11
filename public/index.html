@@ -130,12 +130,12 @@ function dates(){const d=dobDate();if(!d)return null;
  return{b65,eff,ab:addM(bm,-3),ms:addM(b65,-6),ma:addM(b65,-3)}}
 const isCA=()=>{const z=parseInt((S.zip||'').slice(0,5),10);return z>=90000&&z<=96199};
 function autoRoute(){
- if(S.ab==='yes')return'onmed';
  if(S.work==='working'&&S.emp20==='yes'&&S.plan!=='soon')return'emp';
+ if((age()??0)>=65)return'onmed';
  if(S.work)return't65';
  return'';}
 const route=()=>S.routeOverride||autoRoute();
-const noAnc=()=>S.medi==='yes'||(isCA()&&((age()??0)>=65||route()==='onmed'));
+const noAnc=()=>(isCA()&&((age()??0)>=65||route()==='onmed'));
 const R=r=>()=>route()===r;
 const SHOW={
  t65:R('t65'),emp:R('emp'),onmed:R('onmed'),
@@ -161,14 +161,12 @@ const FLOW=[
  {k:'toCna',l:'Transition to the CNA',cue:'"This will help me understand your situation better so I can make the best possible recommendation for you."',type:'chk',c:'Done'}]},
 {id:'cna',t:'Part 1: Client needs assessment',rows:[
  {k:'zip',l:'Zip code',cue:'"Where are we calling from today, what zip code?" Repeat it back.',type:'txt',im:'numeric',out:'zipNote'},
- {k:'dob',l:'Date of birth',type:'date',out:'ageNote'},
+ {k:'dob',l:'Date of birth',cue:'65 or older goes to Part 4, On Medicare. Change the route at the top if that\'s wrong.',type:'date',out:'ageNote'},
  {k:'work',l:'Current situation',cue:'Still working, retired, what does that look like?',type:'opt',o:[['working','Still working'],['retired','Retired']]},
  {k:'emp20',l:'Employer has over 20 employees?',cue:'Over 20 and staying on the job goes to Part 3, Employer.',s:'working',type:'opt',o:YN,out:'empNote'},
  {k:'plan',l:'Retiring soon instead?',cue:'Not a script question. Tick only if they say they\'re retiring soon, which keeps the call on Part 2, T65.',s:'working',type:'opt',o:[['soon','Retiring soon'],['keep','Staying on the job']]},
  {k:'ss',l:'Drawing Social Security?',type:'opt',o:YN},
  {k:'carrier',l:'Current insurance carrier',cue:'"Tell me a little bit about your current health insurance. What carrier is that with?"',type:'txt'},
- {k:'ab',l:'Is that coverage Medicare (Parts A and B)?',cue:'Yes sends the call to Part 4, On Medicare.',type:'opt',o:YN},
- {k:'medi',l:'Medi-Cal or Medicaid (dual eligible)?',cue:'Yes means no ancillary products on this call.',type:'opt',o:YN},
  {k:'treat',l:'How has it been treating them?',type:'txt'},
  {k:'prem',l:'Monthly premium',type:'money'},
  {k:'ded',l:'Deductible',type:'money'},
@@ -309,7 +307,7 @@ function update(){
  P('msd',fmt(u.ms.d));P('msc',fmt(u.ms.c));P('msr',fmt(u.ms.r));P('msu',u.a?`umbrella ${fmt(u.ms.u)}`:'no ancillary');P('mst',fmt(u.ms.t)+'/mo');
  P('mac',fmt(u.ma.c));P('mar',fmt(u.ma.r));P('mau',u.a?`umbrella ${fmt(u.ma.u)}`:'no ancillary');P('mat',fmt(u.ma.t)+'/mo');
  /* missing marks on visible required rows */
- const req=['zip','dob','work','ab','chs'];
+ const req=['zip','dob','work','chs'];
  document.querySelectorAll('.row').forEach(el=>el.classList.toggle('miss',req.includes(el.dataset.rk)&&!S[el.dataset.rk]));
  /* nav done marks */
  FLOW.forEach(sec=>{const ks=sec.rows.filter(x=>x.k&&x.type!=='out').filter(x=>{const el=document.querySelector(`[data-rk="${x.k}"]`);return el&&!el.classList.contains('hide')});
@@ -324,8 +322,7 @@ function update(){
  $('#chips').innerHTML=c.join('');
  /* gates */
  const bad=[],warn=[];
- if(S.medi==='yes')warn.push('Dual eligible (Medi-Cal or Medicaid): no ancillary products. Pitch Medicare only.');
- else if(noAnc())warn.push('California and 65 or older: no ancillary products. Pitch Medicare only.');
+ if(noAnc())warn.push('California and 65 or older: no ancillary products. Pitch Medicare only.');
  $('#gates').innerHTML=(bad.length?`<div class="gate bad">Stop<ul>${bad.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'')+(warn.length?`<div class="gate warn">Heads up<ul>${warn.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'');}
 function notes(){
  const lines=[`Mohr appointment notes · ${new Date().toLocaleDateString('en-US')}`,`Route: ${{t65:'Part 2, T65',emp:'Part 3, Employer',onmed:'Part 4, On Medicare'}[route()]||'not set'}`];
@@ -336,7 +333,7 @@ function notes(){
    if(r==='t65'){if(S.lean)out.push(`- Recommended: ${S.lean==='ms'?'Supplement':'Advantage'}`);out.push(`- Supplement total: ${fmt(u.ms.t)}/mo (umbrella ${fmt(u.ms.u)})`,`- Advantage total: ${fmt(u.ma.t)}/mo (umbrella ${fmt(u.ma.u)})`)}
    if(r!=='t65'&&!noAnc()&&S.pkg&&PKG[S.pkg])out.push(`- Package chosen: ${PKG[S.pkg].n}, ${fmt(PKG[S.pkg].p)}/mo`)}
   if(out.length)lines.push('',sec.t.toUpperCase(),...out)});
- if(noAnc())lines.push('','No ancillary (California 65+ or dual eligible)');
+ if(noAnc())lines.push('','No ancillary (California 65+)');
  return lines.join('\n')}
 /* ---------- events ---------- */
 document.addEventListener('input',e=>{const t=e.target;
