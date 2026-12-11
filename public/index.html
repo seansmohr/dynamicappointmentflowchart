@@ -110,6 +110,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mute);font-s
 {
 const KEY='mohrFlow.v1';
 let S={};try{S=JSON.parse(sessionStorage.getItem(KEY)||'{}')}catch(e){S={}}
+if(S.pC===undefined&&(S.pC_ms||S.pC_ma))S.pC=S.pC_ms||S.pC_ma;if(S.pR===undefined&&(S.pR_ms||S.pR_ma))S.pR=S.pR_ms||S.pR_ma;
 const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const YN=[['yes','Yes'],['no','No']];
 const PKG={gold:{n:'Gold',c:30000,h:30000,p:150},silver:{n:'Silver',c:20000,h:20000,p:100},bronze:{n:'Bronze',c:10000,h:10000,p:50}};
@@ -246,8 +247,8 @@ function umb(){const a=!noAnc();
  const auto={d:S.dental==='yes',c:S.chsC==='yes',r:S.snfC==='yes'};
  const on=k=>a&&!!(S['u_'+k]??auto[k]);
  const hh=a&&S.hhc==='yes',h=num('hhcP');
- const ms={g:num('planG'),pdp:S.pdp===undefined?10:num('pdp'),d:on('d')?num('pD_ms'):0,c:on('c')?num('pC_ms'):0,r:on('r')?num('pR_ms'):0};
- const ma={p:num('mapd'),c:on('c')?num('pC_ma'):0,r:on('r')?num('pR_ma'):0};
+ const ms={g:num('planG'),pdp:S.pdp===undefined?10:num('pdp'),d:on('d')?num('pD_ms'):0,c:on('c')?num('pC'):0,r:on('r')?num('pR'):0};
+ const ma={p:num('mapd'),c:on('c')?num('pC'):0,r:on('r')?num('pR'):0};
  ms.ub=ms.d+ms.c+ms.r;ma.ub=ma.c+ma.r;ms.uh=ms.d+ms.c+h;ma.uh=ma.c+h;
  ms.tb=ms.g+ms.pdp+ms.ub;ma.tb=ma.p+ma.ub;ms.th=ms.g+ms.pdp+ms.uh;ma.th=ma.p+ma.uh;
  ms.u=hh?ms.uh:ms.ub;ma.u=hh?ma.uh:ma.ub;ms.t=hh?ms.th:ms.tb;ma.t=hh?ma.th:ma.tb;
@@ -302,14 +303,14 @@ function field(r){const k=r.k,v=S[k];
    <div class="line">Plan G premium<span class="money"><input type="number" min="0" step="any" data-k="planG" value="${esc(S.planG)}"></span></div>
    <div class="line">Drug plan (PDP)<span class="money"><input type="number" min="0" step="any" data-k="pdp" value="${esc(S.pdp??10)}"></span></div>
    <div class="line"><label class="ck"><input type="checkbox" data-u="d">Dental</label><span class="money"><input type="number" min="0" step="any" data-k="pD_ms" value="${esc(S.pD_ms)}"></span></div>
-   <div class="line"><label class="ck"><input type="checkbox" data-u="c">Cancer, heart attack, stroke</label><span class="money"><input type="number" min="0" step="any" data-k="pC_ms" value="${esc(S.pC_ms)}"></span></div>
-   <div class="line"><label class="ck"><input type="checkbox" data-u="r">Recovery care</label><span class="money"><input type="number" min="0" step="any" data-k="pR_ms" value="${esc(S.pR_ms)}"></span></div>
+   <div class="line"><label class="ck"><input type="checkbox" data-u="c">Cancer, heart attack, stroke</label><span class="money"><input type="number" min="0" step="any" data-k="pC" value="${esc(S.pC)}"></span></div>
+   <div class="line"><label class="ck"><input type="checkbox" data-u="r">Recovery care</label><span class="money"><input type="number" min="0" step="any" data-k="pR" value="${esc(S.pR)}"></span></div>
    <div class="tot"><span>Total<small data-p="msu"></small></span><span data-p="mst"></span></div></div>
   <div><h4>Advantage</h4>
    <div class="line">MAPD premium<span class="money"><input type="number" min="0" step="any" data-k="mapd" value="${esc(S.mapd??0)}"></span></div>
    <div class="line">Dental, vision, hearing, drugs<span>included</span></div>
-   <div class="line"><label class="ck"><input type="checkbox" data-u="c">Cancer, heart attack, stroke</label><span class="money"><input type="number" min="0" step="any" data-k="pC_ma" value="${esc(S.pC_ma)}"></span></div>
-   <div class="line"><label class="ck"><input type="checkbox" data-u="r">Recovery care</label><span class="money"><input type="number" min="0" step="any" data-k="pR_ma" value="${esc(S.pR_ma)}"></span></div>
+   <div class="line"><label class="ck"><input type="checkbox" data-u="c">Cancer, heart attack, stroke</label><span class="money"><input type="number" min="0" step="any" data-k="pC" value="${esc(S.pC)}"></span></div>
+   <div class="line"><label class="ck"><input type="checkbox" data-u="r">Recovery care</label><span class="money"><input type="number" min="0" step="any" data-k="pR" value="${esc(S.pR)}"></span></div>
    <div class="tot"><span>Total<small data-p="mau"></small></span><span data-p="mat"></span></div></div></div>`;
  case'pkg':return`<div class="pkgs">${Object.entries(PKG).map(([id,p])=>`<label class="pkg ${id[0]}"><input type="radio" name="pkg" data-k="pkg" value="${id}" ${S.pkg===id?'checked':''}><b>${p.n}</b><em>${fmt(p.p)}/mo</em><span>${fmt(p.c)} cancer + ${fmt(p.h)} heart attack and stroke</span><span>${fmt(p.c+p.h)} total benefit</span></label>`).join('')}</div>`;
  default:return'';}}
@@ -359,7 +360,7 @@ function notes(){
  return lines.join('\n')}
 /* ---------- events ---------- */
 document.addEventListener('input',e=>{const t=e.target;
- if(t.dataset.k){S[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;save();update()}
+ if(t.dataset.k){S[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;if(t.type==='number')document.querySelectorAll(`input[data-k="${t.dataset.k}"]`).forEach(o=>{if(o!==t)o.value=t.value});save();update()}
  if(t.dataset.u){S['u_'+t.dataset.u]=t.checked;save();update()}
 });
 $('#routeSel').addEventListener('change',e=>{S.routeOverride=e.target.value;save();update()});
