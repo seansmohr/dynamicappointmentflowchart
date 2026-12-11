@@ -1,0 +1,9 @@
+{
+  "name": "dynamic-appointment-flowchart",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mohr Insurance fillable appointment flow chart for sales calls",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

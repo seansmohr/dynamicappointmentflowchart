@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Appointment flow chart</title>
+<meta name="claude:search" content="A fillable appointment flow chart for Medicare sales calls. Call sections run down the left and the agent types the client's answers on the right, from compliance through the needs assessment. The recommendation changes by route, turning 65, employer coverage or already on Medicare, with live pricing and a three-step close. Works like a dynamic call sheet or guided intake form.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f8fa,#0b1a22);--card:light-dark(#fff,#10242f);--ink:light-dark(#10232d,#e6eff3);--mute:light-dark(#5a6c75,#9ab0ba);
+--line:light-dark(#dbe5ea,#21404f);--pri:#13577A;--pri2:light-dark(#13577A,#6fb6d8);--teal:#117C79;--green:#84B21F;--acc:#59B8A9;
+--soft:light-dark(#e8f3f6,#14303c);--warn:light-dark(#fff4e0,#3a2a10);--warnink:light-dark(#8a5200,#ffcf86);--bad:light-dark(#fde8e8,#3a1616);--badink:light-dark(#a11d1d,#ff9c9c);--ok:light-dark(#eef6df,#1f2e10);--okink:light-dark(#4b6b0c,#c7e57f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:150px}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff}
+.top{max-width:1240px;margin:auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.brand{font:600 20px/1.1 Lora,Georgia,serif;letter-spacing:.02em}.brand small{display:block;font:500 12px Inter,sans-serif;opacity:.8;letter-spacing:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.chip{background:rgba(255,255,255,.14);border-radius:99px;padding:4px 11px;font-size:13px;font-weight:500;white-space:nowrap}
+.chip.route{background:var(--green);color:#10230a;font-weight:700}
+.chip.flag{background:#ffcf86;color:#3a2400}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header select,header button{font:inherit;font-size:14px;border-radius:8px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;padding:8px 10px;min-height:40px}
+header select option{color:#10232d}
+header button{cursor:pointer;font-weight:600}header button.main{background:#fff;color:var(--pri);border-color:#fff}
+nav{background:var(--teal)}nav div{max-width:1240px;margin:auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;font-size:13px;padding:8px 10px;white-space:nowrap;opacity:.85;border-bottom:3px solid transparent}
+nav a.done{opacity:1;border-color:var(--green)}
+main{max-width:1240px;margin:auto;padding:16px 16px 80px}
+.gate{border-radius:12px;padding:12px 16px;margin:0 0 14px;font-weight:500}
+.gate.bad{background:var(--bad);color:var(--badink)}.gate.warn{background:var(--warn);color:var(--warnink)}
+.gate ul{margin:4px 0 0;padding-left:20px;font-weight:400}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 16px;overflow:hidden}
+section>h2{margin:0;padding:12px 18px;font-size:18px;background:var(--soft);display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+section>h2 b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;font-size:14px;flex:none}
+.row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border-top:1px solid var(--line)}
+section>.row:first-of-type,h3+.row{border-top:0}
+.row>.l{padding:12px 18px;border-right:4px solid var(--acc);background:light-dark(#fafcfd,#0e202a)}
+.row>.l strong{display:block;font-weight:600;font-size:15px}
+.row>.l span{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
+.row>.r{padding:10px 18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row.miss>.l{border-right-color:#e0a030}
+h3{margin:0;padding:10px 18px;font-size:15px;color:#fff;background:var(--teal);border-top:1px solid var(--line)}
+h3.alt{background:var(--pri)}
+input[type=text],input[type=number],input[type=date],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:1px}
+.money{position:relative;width:100%;max-width:220px}.money::before{content:"$";position:absolute;left:11px;top:10px;color:var(--mute)}.money input{padding-left:24px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label,.ck{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:15px;background:var(--card);user-select:none}
+.seg input,.ck input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--pri);border-color:var(--pri);color:#fff}
+.ck::before{content:"";width:18px;height:18px;border:2px solid var(--mute);border-radius:5px;flex:none}
+.ck:has(input:checked){background:var(--ok);border-color:var(--green);color:var(--okink)}
+.ck:has(input:checked)::before{background:var(--green);border-color:var(--green);box-shadow:inset 0 0 0 3px var(--card)}
+.hint{font-size:13.5px;color:var(--mute);width:100%}
+.hint.warn{color:var(--warnink);background:var(--warn);padding:6px 10px;border-radius:8px}
+.hint.bad{color:var(--badink);background:var(--bad);padding:6px 10px;border-radius:8px}
+.say{font-style:italic;color:var(--ink);background:var(--soft);border-radius:8px;padding:8px 12px;width:100%;font-size:14.5px}
+.paper{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.paper>div{padding:12px 14px}.paper>div+div{border-left:2px dashed var(--line)}
+.paper h4{margin:0 0 8px;font-size:15px;color:var(--pri2)}
+.line{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14.5px;padding:4px 0}
+.line .ck{min-height:36px;padding:4px 10px;font-size:14px}
+.line input{max-width:110px;min-height:36px;padding:6px 8px 6px 22px}.line .money{max-width:110px}.line .money::before{top:7px}
+.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;display:flex;justify-content:space-between;font-weight:700;font-size:20px}
+.tot small{font-size:13px;font-weight:500;color:var(--mute);display:block}
+.pkgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.pkg{border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;position:relative}
+.pkg input{position:absolute;opacity:0}
+.pkg b{display:block;font-size:17px}.pkg em{font-style:normal;font-size:22px;font-weight:700;color:var(--pri2)}.pkg span{display:block;font-size:13px;color:var(--mute)}
+.pkg:has(input:checked){border-color:var(--green);background:var(--ok)}
+.pkg.g b{color:#a37a00}.pkg.s b{color:#6b7b85}.pkg.b b{color:#9a5a2a}
+ol.steps{margin:0;padding-left:22px;width:100%}ol.steps li{margin:4px 0}
+.big{font-size:22px;font-weight:700;color:var(--pri2)}
+footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+#out{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;z-index:9;padding:16px}
+#out div{background:var(--card);border-radius:14px;padding:16px;max-width:720px;width:100%}
+#out textarea{min-height:50vh;font-size:13px}
+.hide{display:none!important}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr)}.row>.l{border-right:0;border-left:4px solid var(--acc);padding-bottom:6px}.row.miss>.l{border-left-color:#e0a030}.paper,.pkgs{grid-template-columns:minmax(0,1fr)}.paper>div+div{border-left:0;border-top:2px dashed var(--line)}html{scroll-padding-top:190px}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="brand">MOHR<small>Appointment flow chart</small></div>
+  <div class="chips" id="chips"></div>
+  <div class="tools">
+   <select id="routeSel" aria-label="Route"><option value="">Route: auto</option><option value="t65">Route: T65</option><option value="emp">Route: Employer</option><option value="onmed">Route: On Medicare</option></select>
+   <button class="main" id="copyBtn" type="button">Copy call notes</button>
+   <button id="newBtn" type="button">New call</button>
+  </div>
+ </div>
+ <nav><div id="nav"></div></nav>
+</header>
+<main>
+ <div id="gates"></div>
+ <div id="flow"></div>
+</main>
+<footer>Answers stay in this browser tab only and clear when the tab closes or you press New call. Copy the notes into GoHighLevel before you close the tab.</footer>
+<div id="out" role="dialog" aria-modal="true" aria-label="Call notes"><div><p style="margin:0 0 8px;font-weight:600">Call notes, select all and copy</p><textarea id="outText" readonly></textarea><p style="margin:10px 0 0;text-align:right"><button id="outClose" type="button" style="font:inherit;padding:10px 16px;border-radius:8px;border:0;background:var(--pri);color:#fff;font-weight:600">Close</button></p></div></div>
+<script>
+{
+const KEY='mohrFlow.v1';
+let S={};try{S=JSON.parse(sessionStorage.getItem(KEY)||'{}')}catch(e){S={}}
+const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const YN=[['yes','Yes'],['no','No']];
+const PKG={gold:{n:'Gold',c:30000,h:30000,p:150},silver:{n:'Silver',c:20000,h:20000,p:100},bronze:{n:'Bronze',c:10000,h:10000,p:50}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=k=>{const v=parseFloat(S[k]);return isFinite(v)?v:0};
+const $=s=>document.querySelector(s);
+const fmt=n=>'$'+Math.round(n).toLocaleString();
+const fd=d=>d?d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+const due=d=>{const t=new Date();t.setHours(0,0,0,0);return d<t?`around ${fd(d)}, already passed, so do it now`:`around ${fd(d)}`};
+
+/* ---------- derived facts ---------- */
+function dobDate(){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(S.dob||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null}
+function age(){const d=dobDate();if(!d)return null;const t=new Date();let a=t.getFullYear()-d.getFullYear();if(t<new Date(t.getFullYear(),d.getMonth(),d.getDate()))a--;return a}
+function dates(){const d=dobDate();if(!d)return null;
+ const b65=new Date(d.getFullYear()+65,d.getMonth(),d.getDate());
+ const bm=new Date(b65.getFullYear(),b65.getMonth(),1);
+ const eff=d.getDate()===1?new Date(bm.getFullYear(),bm.getMonth()-1,1):bm;
+ const addM=(x,m)=>new Date(x.getFullYear(),x.getMonth()+m,x.getDate());
+ return{b65,eff,ab:addM(bm,-3),ms:addM(b65,-6),ma:addM(b65,-3)}}
+const isCA=()=>{const z=parseInt((S.zip||'').slice(0,5),10);return z>=90000&&z<=96199};
+function autoRoute(){
+ if(S.ab==='yes')return'onmed';
+ if(S.work==='working'&&S.emp20==='yes'&&S.plan==='keep')return'emp';
+ if(S.work)return't65';
+ return'';}
+const route=()=>S.routeOverride||autoRoute();
+const noAnc=()=>S.medi==='yes'||(isCA()&&((age()??0)>=65||route()==='onmed'));
+const R=r=>()=>route()===r;
+const SHOW={
+ t65:R('t65'),emp:R('emp'),onmed:R('onmed'),
+ notOnmed:()=>route()!=='onmed',notEmp:()=>route()!=='emp',
+ working:()=>S.work==='working',
+ specAsk:()=>route()==='t65'&&S.assets==='yes',refAsk:()=>route()==='t65'&&S.assets==='yes'&&S.spec==='no',
+ anc:()=>!noAnc(),
+ t65anc:()=>route()==='t65'&&!noAnc(),
+ fu:()=>S.outcome==='follow',
+ eduMS:()=>route()==='t65'&&S.lean0!=='ma',eduMA:()=>route()==='t65'&&S.lean0!=='ms',
+ hhc:()=>route()==='t65'&&S.hhc==='yes',
+ empAnc:()=>route()==='emp'&&!noAnc(),onmedAnc:()=>route()==='onmed'&&!noAnc()
+};
+
+/* ---------- flow definition: sections on the left, answers on the right ---------- */
+const FLOW=[
+{id:'open',t:'Opening',rows:[
+ {k:'client',l:'Client name',type:'txt'},
+ {k:'agent',l:'Agent',type:'txt'},
+ {k:'webinar',l:'Made it through the webinar?',cue:'Either way: the webinar is a general overview, and this call dives into their specific situation.',type:'opt',o:[['yes','Yes'],['part','Part of it'],['no','No']]}]},
+{id:'comp',t:'Compliance',rows:[
+ {k:'recd',l:'Call recording disclosure',cue:'"This call is being recorded for quality and compliance purposes."',type:'chk',c:'Read'},
+ {k:'disc',l:'Medicare disclaimer',cue:'We do not offer every plan in your area. Info is limited to the plans we represent. Medicare.gov or 1-800-MEDICARE for all options.',type:'chk',c:'Read'}]},
+{id:'elig',t:'Eligibility check',rows:[
+ {k:'ab',l:'Medicare Parts A and B active?',cue:'Yes sends the call to the On Medicare route.',type:'opt',o:YN},
+ {k:'own',l:'Makes their own healthcare decisions?',cue:'Must be yes to continue.',type:'opt',o:YN}]},
+{id:'soa',t:'Scope of appointment',rows:[
+ {k:'soa',l:'Permission to discuss MA, Med Supp, PDP and ancillary?',cue:'Read all four, then wait for a clear verbal yes.',type:'opt',o:YN}]},
+{id:'goals',t:"Client's goals",rows:[
+ {k:'goals',l:'What do they want to accomplish today?',cue:'Write it down, repeat it back, ask "anything else?" until they have nothing left. Park the questions here, do not answer them yet.',type:'area'},
+ {k:'goalsok',l:'Repeated back and confirmed',type:'chk',c:'Confirmed'}]},
+{id:'cna',t:'Client needs assessment',rows:[
+ {k:'zip',l:'Zip code',cue:'Repeat it back.',type:'txt',im:'numeric',out:'zipNote'},
+ {k:'dob',l:'Date of birth',type:'date',out:'ageNote'},
+ {k:'work',l:'Current situation',cue:'Still working, retired, what does that look like?',type:'opt',o:[['working','Still working'],['retired','Retired']]},
+ {k:'emp20',l:'Employer has over 20 employees?',s:'working',type:'opt',o:YN,out:'empNote'},
+ {k:'plan',l:'Keep working or retiring soon?',cue:'How long do they plan on working? Keep working goes to the Employer route. Retiring soon stays on T65.',s:'working',type:'opt',o:[['keep','Keep working'],['soon','Retiring soon']]},
+ {k:'workLong',l:'How long they plan to work',s:'working',type:'txt'},
+ {k:'ss',l:'Drawing Social Security?',s:'notOnmed',type:'opt',o:YN},
+ {k:'medi',l:'Medi-Cal or Medicaid (dual eligible)?',cue:'Yes means no ancillary products on this call.',type:'opt',o:YN},
+ {k:'carrier',l:'Current insurance carrier',cue:'"How has it been treating you?"',type:'txt'},
+ {k:'ptype',l:'Plan type',type:'opt',o:[['hmo','HMO'],['ppo','PPO'],['ms','Med Supp'],['ma','Medicare Advantage'],['other','Other']]},
+ {k:'prem',l:'Monthly premium',type:'money'},
+ {k:'ded',l:'Deductible',cue:'Can read it off their insurance card.',type:'money'},
+ {k:'moop',l:'Max out of pocket',type:'money'},
+ {k:'treat',l:'How has it been treating them?',type:'txt'},
+ {k:'health',l:'Health history, last 5 years',cue:'Have they ever hit the deductible or max out of pocket?',type:'area'},
+ {k:'meds',l:'Prescriptions and what they treat',type:'area'},
+ {k:'dental',l:'Is dental important to them?',cue:'Yes adds $50 dental to the Med Supp umbrella.',s:'notEmp',type:'opt',o:YN},
+ {k:'dentalHas',l:'Have dental now (employer or marketplace)?',s:'notEmp',type:'opt',o:YN},
+ {k:'expo',l:'Major exposures intro',cue:'Remember how the webinar highlights major exposures? They can stem from any plan, in relation to two specific things.',type:'chk',c:'Done'},
+ {k:'chs',l:'Personal or family history with cancer, heart attack, stroke?',type:'opt',o:YN},
+ {k:'chsNote',l:'Who and what',type:'txt'},
+ {k:'chsC',l:'Out of pocket exposure a concern?',cue:'Use the grandmother story. Yes adds $50 CHS to the umbrella.',type:'opt',o:YN},
+ {k:'snf',l:'Personal or family history with skilled nursing?',s:'notEmp',type:'opt',o:YN},
+ {k:'snfEdu',l:'Explained how SNF works with Medicare',cue:'3-day hospital stay, must show signs of improvement, on their own after day 100. Tell the client story.',s:'notEmp',type:'chk',c:'Explained'},
+ {k:'snfC',l:'Is skilled nursing a concern?',cue:'Yes adds recovery care to the umbrella.',s:'notEmp',type:'opt',o:YN},
+ {k:'income',l:'Household income',cue:'Part B premium depends on household income, looked at 2 years back.',s:'t65',type:'txt'},
+ {k:'incCons',l:'Consistent over the last 2 years?',s:'t65',type:'opt',o:YN},
+ {k:'partb',l:'Their Part B premium',cue:'From the income chart.',s:'t65',type:'money'},
+ {k:'assets',l:'Over $200,000 in qualified retirement assets?',cue:'Drawing from those accounts can raise their Part B premium.',s:'t65',type:'opt',o:YN},
+ {k:'spec',l:'Talked to a retirement specialist?',s:'specAsk',type:'opt',o:YN},
+ {k:'ref',l:'Book with our retirement specialist after the call?',cue:'Free service through our partnership.',s:'refAsk',type:'opt',o:YN},
+ {k:'wrap',l:'CNA wrapped',cue:'"That wraps up the needs assessment. Now we\'ll walk through your options and the questions you had at the beginning."',type:'chk',c:'Done'}]},
+{id:'rec',t:'Recommendation',out:'recHead',rows:[
+ /* ---- T65 ---- */
+ {h:'T65 route: Medicare education',s:'t65'},
+ {k:'lean0',l:'Familiar with Med Supp vs Medicare Advantage? Leaning?',cue:'Leaning one way: Part A and B summary plus that education only. Not familiar: cover both.',s:'t65',type:'opt',o:[['ms','Leaning Med Supp'],['ma','Leaning Advantage'],['nf','Not familiar']]},
+ {k:'eduAB',l:'Part A and B summary',cue:'A is hospital and premium free. B is medical with the premium from the CNA. Alone they leave the hospital deductible and 20% coinsurance with no max out of pocket.',s:'t65',type:'chk',c:'Covered'},
+ {k:'paper',l:'Paper and pen, line down the middle',cue:'Supplement on the left, Advantage on the right. Start on the left.',s:'t65',type:'chk',c:'Done'},
+ {k:'eduMS',l:'Med Supp education',cue:'Extra premium on top of Part B, most comprehensive. No networks, referrals or prior auths. $283 deductible then Medicare-approved costs at 100%. Dental and a drug plan are separate. One-time window with no underwriting.',s:'eduMS',type:'chk',c:'Covered'},
+ {k:'eduMA',l:'Medicare Advantage education',cue:'All-in-one: health, drugs, dental, vision, hearing. Lower premiums, but copays and coinsurance, so never without umbrella. Networks, referrals, prior auths.',s:'eduMA',type:'chk',c:'Covered'},
+ {h:'T65 route: pricing on the paper',s:'t65'},
+ {l:'Supplement vs Advantage',cue:'Read the left side, then the right side. Umbrella lines come from the CNA answers. Untick to drop a line.',s:'t65',type:'price'},
+ {k:'hhc',l:'Umbrella too much? Pivot recovery care to home health care',cue:'"Would you prefer to recover in a facility or the comfort of your own home?" Home: swap recovery care for home health care.',s:'t65anc',type:'opt',o:YN},
+ {k:'hhcP',l:'Home health care monthly price',s:'hhc',type:'money'},
+ {k:'lean',l:'Which way are they leaning now?',cue:'Pause and let them answer, then confirm.',s:'t65',type:'opt',o:[['ms','Supplement'],['ma','Advantage']]},
+ {l:'Formal recommendation',s:'t65',type:'out',out:'t65Rec'},
+ {h:'T65 route: 3-step close',s:'t65'},
+ {l:'Write these 3 steps down',cue:'Scenario comes from Social Security status and dates from the date of birth.',s:'t65',type:'out',out:'t65Steps'},
+ {k:'whyNow',l:'Why now',cue:'Get approved through underwriting with time to pivot. Rate locks at today\'s age. A few quick health questions.',s:'t65',type:'chk',c:'Covered'},
+ /* ---- Employer ---- */
+ {h:'Employer route: recommendation 1, delay Medicare',s:'emp'},
+ {l:'Delay Part A and Part B entirely',cue:'Their employer plan is strong and the premiums are low.',s:'emp',type:'out',out:'empRec1'},
+ {k:'penalty',l:'No penalty: creditable coverage',cue:'"You won\'t be penalized for delaying Medicare since you have creditable coverage with your employer. Are we clear on that?"',s:'emp',type:'chk',c:'Confirmed'},
+ {k:'l564',l:'CMS L564 explained',cue:'When they retire or lose the coverage: take CMS L564 to HR, then submit it with the Part A and B application.',s:'emp',type:'chk',c:'Confirmed'},
+ {h:'Employer route: recommendation 2, cover the gaps',s:'empAnc'},
+ {l:'Reiterate their exposure',cue:'Step 1 and 2: their max out of pocket plus possible lost income in a bad health year.',s:'empAnc',type:'out',out:'moopSay'},
+ /* ---- On Medicare ---- */
+ {h:'On Medicare route: recommendation 1, stay where they are',s:'onmed'},
+ {l:'Stay on their current Medicare plan',cue:'Research their plan first. Strong plan in their area and treating them well: don\'t change it.',s:'onmed',type:'out',out:'omRec1'},
+ {k:'omStrong',l:'Plan checked and still strong in their area?',s:'onmed',type:'opt',o:YN,out:'omNote'},
+ {h:'On Medicare route: recommendation 2, cover what Medicare doesn\'t',s:'onmedAnc'},
+ {k:'reframe',l:'Step 1: the reframe',cue:'Medicare only pays for what Medicare approves. Many costs of cancer, heart attack or stroke aren\'t approved on any plan.',s:'onmedAnc',type:'chk',c:'Done'},
+ {k:'real',l:'Step 2: make it real',cue:'Advanced treatment, medication, extra testing, bills that keep coming. "If that happened next month, where would that money come from?" Pause.',s:'onmedAnc',type:'chk',c:'Done'},
+ /* ---- shared Gold / Silver / Bronze ---- */
+ {l:'Gold, Silver and Bronze',cue:'Have them write each one down and confirm before the next.',s:'anc',hideFor:'t65',type:'pkg'},
+ {k:'whyPkg',l:'Frame the why',cue:'Health and age are working for them: best chance to qualify and the lowest rate, locked in for good.',s:'anc',hideFor:'t65',type:'chk',c:'Covered'}]},
+{id:'close',t:'Close and next steps',rows:[
+ {k:'commit',l:'Commitment',cue:'"Which option can you comfortably afford?" Then assume the close.',type:'out',out:'commitSay'},
+ {k:'addr',l:'Address for policy packets taken',cue:'"What\'s a good address to send policy packets and information?"',type:'chk',c:'Done'},
+ {k:'app',l:'Application started',type:'chk',c:'Started'},
+ {k:'obj',l:'Objections and how they were handled',cue:'Reframe, don\'t drop the pitch. Tie it back to the CNA. Always end with a pre-emptive close.',type:'area'},
+ {k:'card',l:'Virtual business card sent',type:'chk',c:'Sent'},
+ {k:'outcome',l:'Outcome',type:'opt',o:[['sold','Sold'],['follow','Follow-up'],['nosale','No sale']]},
+ {k:'fu',l:'Follow-up date',s:'fu',type:'date'},
+ {k:'notes',l:'Other notes',type:'area'}]}
+];
+
+/* ---------- computed outputs ---------- */
+function umb(){const a=!noAnc();
+ const auto={d:S.dental==='yes',c:S.chsC==='yes',r:S.snfC==='yes'};
+ const on=k=>a&&(S['u_'+k]??auto[k]);
+ const rcMS=S.hhc==='yes'?num('hhcP'):50,rcMA=S.hhc==='yes'?num('hhcP'):100;
+ const ms={g:num('planG'),pdp:S.pdp===undefined?10:num('pdp'),d:on('d')?50:0,c:on('c')?50:0,r:on('r')?rcMS:0};
+ const ma={p:num('mapd'),c:on('c')?50:0,r:on('r')?rcMA:0};
+ ms.u=ms.d+ms.c+ms.r;ms.t=ms.g+ms.pdp+ms.u;ma.u=ma.c+ma.r;ma.t=ma.p+ma.u;return{ms,ma,on,a}}
+const OUT={
+ zipNote:()=>S.zip?(isCA()?'<span class="hint warn">California zip. If they are 65 or older, pitch Medicare only, no ancillary.</span>':''):'',
+ ageNote:()=>{const a=age(),d=dates();if(a===null)return'';return`<span class="hint">Age ${a}. Turns 65 on ${fd(d.b65)}. Medicare effective ${fd(d.eff)}.</span>`},
+ empNote:()=>S.emp20==='no'?'<span class="hint warn">20 or fewer employees: Medicare is usually primary, so delaying Part B can bring a penalty. The script doesn\'t cover this case, so the call stays on the T65 route.</span>':'',
+ recHead:()=>({t65:' · T65',emp:' · Employer',onmed:' · On Medicare'}[route()]||' · finish the CNA'),
+ t65Rec:()=>{const u=umb(),k=S.lean;if(!k)return'<span class="hint">Pick the way they lean to build the recommendation.</span>';
+  const x=u[k];const name=k==='ms'?'Medicare Supplement Plan G plus a drug plan':'Medicare Advantage plan';
+  const read=[S.goals&&'their goals',S.chsC==='yes'&&'the cancer, heart attack and stroke concern',S.snfC==='yes'&&'the skilled nursing concern',S.dental==='yes'&&k==='ms'&&'dental'].filter(Boolean);const lst=read.length>1?read.slice(0,-1).join(', ')+' and '+read[read.length-1]:read.join('');
+  return`<div class="say">"Based on everything you shared today${lst?', including '+esc(lst):''}, my formal recommendation is the <b>${name}</b>${u.a&&x.u?` with umbrella coverage for about <b>${fmt(x.u)} a month</b>`:''}, about <b>${fmt(x.t)} a month</b> in total."</div><span class="hint">Pause. The first one to talk loses.</span>`},
+ t65Steps:()=>{const d=dates(),u=umb(),k=S.lean||'ms',x=u[k];const sc=S.ss==='yes'?'B':'A';
+  const plan=k==='ms'?'Supplement':'Advantage';const by=d?(k==='ms'?d.ms:d.ma):null;
+  const s1=u.a&&x.u?`We get your umbrella coverage set up today for ${fmt(x.u)} a month.`:'<i>No umbrella on this call (ancillary not allowed). Skip to step 2.</i>';
+  const s2=sc==='A'?`We manually enroll you into Original Medicare Parts A and B 3 months before your birth month${d?` (${due(d.ab)})`:''}. It takes about 10 minutes.`:'You\'re on Social Security, so you\'ll be enrolled into Parts A and B automatically. We just confirm it\'s all set.';
+  const s3=`We enroll you into your ${plan} ${k==='ms'?'6':'3'} months before your 65th birthday${by?` (${due(by)})`:''}.`;
+  return`<span class="hint">Scenario ${sc}: T65, ${sc==='A'?'not on':'on'} Social Security${S.lean?'':'. Pick the way they lean above'}.</span><ol class="steps"><li>${s1}</li><li>${s2}</li><li>${s3}</li></ol>${d?`<span class="hint">Medicare effective ${fd(d.eff)}.</span>`:''}`},
+ empRec1:()=>`<div class="say">"Right now this transition to Medicare doesn't make much sense for you, so my first recommendation is to delay Part A and Part B entirely. You have a strong plan with ${esc(S.carrier)||'your employer'}${S.prem?` at ${fmt(num('prem'))} a month`:''}."</div>${S.emp20!=='yes'?'<span class="hint bad">Confirm over 20 employees before you say there\'s no penalty.</span>':''}`,
+ moopSay:()=>`<div class="say">"Right now your employer plan has a max out of pocket of <b>${S.moop?fmt(num('moop')):'(max OOP)'}</b>. God forbid you have a bad health year, you'll very likely pay that for your healthcare, plus potentially lose income."</div>`,
+ omRec1:()=>`<div class="say">"My first recommendation is to stay where you are${S.carrier?' with '+esc(S.carrier):''}. You have a strong Medicare plan in your area and it's treating you well. The last thing I want to do is change that."</div>`,
+ omNote:()=>S.omStrong==='no'?'<span class="hint warn">The script doesn\'t cover switching plans. Note why and flag it for Sean.</span>':'',
+ commitSay:()=>{const r=route();if(noAnc())return'<span class="hint warn">No ancillary on this call. Commit them to the Medicare next steps only.</span>';
+  if(r==='t65'){const k=S.lean;return k?`<span class="hint">${k==='ms'?'Supplement':'Advantage'} with umbrella, ${fmt(umb()[k].t)} a month in total.</span>`:'<span class="hint">Pick the way they lean in the recommendation.</span>'}
+  const p=PKG[S.pkg];const on=r==='emp'?'your employer coverage':'your Medicare plan';
+  return`<div class="say">"Based on these prices, which option do you feel you can comfortably afford on top of ${on}?"</div>${p?`<span class="hint">Chose ${p.n}, ${fmt(p.p)} a month.</span>`:''}`}
+};
+
+/* ---------- render ---------- */
+function field(r){const k=r.k,v=S[k];
+ switch(r.type){
+ case'txt':return`<input type="text" data-k="${k}" id="f_${k}" value="${esc(v)}" ${r.im?`inputmode="${r.im}"`:''} autocomplete="off">`;
+ case'area':return`<textarea data-k="${k}" id="f_${k}">${esc(v)}</textarea>`;
+ case'date':return`<input type="date" data-k="${k}" id="f_${k}" value="${esc(v)}" style="max-width:220px">`;
+ case'money':return`<span class="money"><input type="number" inputmode="decimal" min="0" step="any" data-k="${k}" id="f_${k}" value="${esc(v)}"></span>`;
+ case'chk':return`<label class="ck"><input type="checkbox" data-k="${k}" id="f_${k}" ${v?'checked':''}>${r.c}</label>`;
+ case'opt':return`<div class="seg" role="radiogroup">${r.o.map(([val,t])=>`<label><input type="radio" name="${k}" data-k="${k}" value="${val}" ${v===val?'checked':''}>${t}</label>`).join('')}</div>`;
+ case'price':return`<div class="paper">
+  <div><h4>Supplement</h4>
+   <div class="line">Plan G premium<span class="money"><input type="number" min="0" step="any" data-k="planG" value="${esc(S.planG)}"></span></div>
+   <div class="line">Drug plan (PDP)<span class="money"><input type="number" min="0" step="any" data-k="pdp" value="${esc(S.pdp??10)}"></span></div>
+   <div class="line u"><label class="ck"><input type="checkbox" data-u="d">Dental</label><span data-p="msd"></span></div>
+   <div class="line u"><label class="ck"><input type="checkbox" data-u="c">Cancer, heart attack, stroke</label><span data-p="msc"></span></div>
+   <div class="line u"><label class="ck"><input type="checkbox" data-u="r"><span data-p="rcn">Recovery care</span></label><span data-p="msr"></span></div>
+   <div class="tot"><span>Total<small data-p="msu"></small></span><span data-p="mst"></span></div></div>
+  <div><h4>Advantage</h4>
+   <div class="line">MAPD premium<span class="money"><input type="number" min="0" step="any" data-k="mapd" value="${esc(S.mapd??0)}"></span></div>
+   <div class="line">Dental, vision, hearing, drugs<span>included</span></div>
+   <div class="line u"><span>Cancer, heart attack, stroke</span><span data-p="mac"></span></div>
+   <div class="line u"><span data-p="rcn2">Recovery care</span><span data-p="mar"></span></div>
+   <div class="tot"><span>Total<small data-p="mau"></small></span><span data-p="mat"></span></div></div></div>`;
+ case'pkg':return`<div class="pkgs">${Object.entries(PKG).map(([id,p])=>`<label class="pkg ${id[0]}"><input type="radio" name="pkg" data-k="pkg" value="${id}" ${S.pkg===id?'checked':''}><b>${p.n}</b><em>${fmt(p.p)}/mo</em><span>${fmt(p.c)} cancer + ${fmt(p.h)} heart attack and stroke</span><span>${fmt(p.c+p.h)} total benefit</span></label>`).join('')}</div>`;
+ default:return'';}}
+function build(){
+ let n=0;
+ $('#flow').innerHTML=FLOW.map(sec=>`<section id="${sec.id}"><h2><b>${++n}</b>${sec.t}<span data-o="${sec.out||''}" style="font-weight:500;color:var(--mute)"></span></h2>${sec.rows.map((r,i)=>r.h?`<h3 data-s="${r.s||''}">${r.h}</h3>`:
+  `<div class="row" data-s="${r.s||''}" data-hf="${r.hideFor||''}" data-rk="${r.k||''}"><div class="l"><strong>${r.l}</strong>${r.cue?`<span>${r.cue}</span>`:''}</div><div class="r">${r.type==='out'?`<div data-o="${r.out}" style="width:100%"></div>`:field(r)+(r.out?`<div data-o="${r.out}" style="width:100%"></div>`:'')}</div></div>`).join('')}</section>`).join('');
+ $('#nav').innerHTML=FLOW.map(s=>`<a href="#${s.id}" data-n="${s.id}">${s.t}</a>`).join('');
+ $('#routeSel').value=S.routeOverride||'';}
+function update(){
+ const r=route();
+ document.querySelectorAll('[data-s]').forEach(el=>{const s=el.dataset.s;let vis=!s||SHOW[s]();if(el.dataset.hf&&r===el.dataset.hf)vis=false;el.classList.toggle('hide',!vis)});
+ document.querySelectorAll('[data-o]').forEach(el=>{const f=OUT[el.dataset.o];if(f)el.innerHTML=f()});
+ /* pricing */
+ const u=umb(),P=(k,h)=>document.querySelectorAll(`[data-p="${k}"]`).forEach(e=>e.innerHTML=h);
+ document.querySelectorAll('[data-u]').forEach(c=>{c.checked=!!u.on(c.dataset.u);c.disabled=!u.a});
+ const rcName=S.hhc==='yes'?'Home health care':'Recovery care';
+ P('rcn',rcName);P('rcn2',rcName);
+ P('msd',fmt(u.ms.d));P('msc',fmt(u.ms.c));P('msr',fmt(u.ms.r));P('msu',u.a?`umbrella ${fmt(u.ms.u)}`:'no ancillary');P('mst',fmt(u.ms.t)+'/mo');
+ P('mac',fmt(u.ma.c));P('mar',fmt(u.ma.r));P('mau',u.a?`umbrella ${fmt(u.ma.u)}`:'no ancillary');P('mat',fmt(u.ma.t)+'/mo');
+ /* missing marks on visible required rows */
+ const req=['recd','disc','ab','own','soa','zip','dob','work','chs'];
+ document.querySelectorAll('.row').forEach(el=>el.classList.toggle('miss',req.includes(el.dataset.rk)&&!S[el.dataset.rk]));
+ /* nav done marks */
+ FLOW.forEach(sec=>{const ks=sec.rows.filter(x=>x.k&&x.type!=='out').filter(x=>{const el=document.querySelector(`[data-rk="${x.k}"]`);return el&&!el.classList.contains('hide')});
+  const a=document.querySelector(`[data-n="${sec.id}"]`);a.classList.toggle('done',ks.length>0&&ks.every(x=>S[x.k]))});
+ /* chips */
+ const a=age(),c=[];
+ c.push(`<span class="chip route">${{t65:'T65',emp:'Employer',onmed:'On Medicare'}[r]||'Route: finish CNA'}${S.routeOverride?' (set by hand)':''}</span>`);
+ if(S.client)c.push(`<span class="chip">${esc(S.client)}</span>`);
+ if(a!==null)c.push(`<span class="chip">Age ${a}</span>`);
+ if(isCA())c.push('<span class="chip">California</span>');
+ if(noAnc())c.push('<span class="chip flag">No ancillary</span>');
+ $('#chips').innerHTML=c.join('');
+ /* gates */
+ const bad=[],warn=[];
+ if(S.own==='no')bad.push('They don\'t make their own healthcare decisions. Stop and set the appointment with the decision maker.');
+ if(S.soa==='no')bad.push('No scope of appointment permission. You can\'t discuss plans on this call.');
+ const miss=[!S.recd&&'recording disclosure',!S.disc&&'Medicare disclaimer',S.soa!=='yes'&&S.soa!=='no'&&'scope of appointment'].filter(Boolean);
+ if(miss.length&&(S.zip||S.dob||S.work))warn.push('Compliance not finished before the CNA: '+miss.join(', ')+'.');
+ if(S.medi==='yes')warn.push('Dual eligible (Medi-Cal or Medicaid): no ancillary products. Pitch Medicare only.');
+ else if(noAnc())warn.push('California and 65 or older: no ancillary products. Pitch Medicare only.');
+ $('#gates').innerHTML=(bad.length?`<div class="gate bad">Stop<ul>${bad.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'')+(warn.length?`<div class="gate warn">Heads up<ul>${warn.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'');}
+function notes(){
+ const lines=[`Mohr appointment notes · ${new Date().toLocaleDateString('en-US')}`,`Route: ${{t65:'T65',emp:'Employer',onmed:'On Medicare'}[route()]||'not set'}`];
+ FLOW.forEach(sec=>{const out=[];sec.rows.forEach(r=>{if(!r.k||r.type==='out')return;const el=document.querySelector(`[data-rk="${r.k}"]`);if(!el||el.classList.contains('hide'))return;let v=S[r.k];if(v===undefined||v==='')return;
+  if(r.type==='chk')v=v?r.c:'';else if(r.type==='opt')v=(r.o.find(o=>o[0]===v)||[,v])[1];else if(r.type==='money')v=fmt(num(r.k));else if(r.type==='pkg')v=PKG[v]?.n;
+  if(v)out.push(`- ${r.l}: ${v}`)});
+  if(sec.id==='rec'){const r=route(),u=umb();
+   if(r==='t65'){if(S.lean)out.push(`- Recommended: ${S.lean==='ms'?'Supplement':'Advantage'}`);out.push(`- Supplement total: ${fmt(u.ms.t)}/mo (umbrella ${fmt(u.ms.u)})`,`- Advantage total: ${fmt(u.ma.t)}/mo (umbrella ${fmt(u.ma.u)})`)}
+   if(r!=='t65'&&!noAnc()&&S.pkg&&PKG[S.pkg])out.push(`- Package chosen: ${PKG[S.pkg].n}, ${fmt(PKG[S.pkg].p)}/mo`)}
+  if(out.length)lines.push('',sec.t.toUpperCase(),...out)});
+ if(noAnc())lines.push('','No ancillary (California 65+ or dual eligible)');
+ return lines.join('\n')}
+/* ---------- events ---------- */
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.k){S[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;save();update()}
+ if(t.dataset.u){S['u_'+t.dataset.u]=t.checked;save();update()}});
+$('#routeSel').addEventListener('change',e=>{S.routeOverride=e.target.value;save();update()});
+$('#copyBtn').addEventListener('click',()=>{const t=notes();const b=$('#copyBtn');
+ const show=()=>{$('#outText').value=t;$('#out').style.display='grid';$('#outText').select()};
+ try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy call notes',1800)},show)}catch(err){show()}});
+$('#outClose').addEventListener('click',()=>$('#out').style.display='none');
+let armed=0;$('#newBtn').addEventListener('click',()=>{const b=$('#newBtn');
+ if(!armed){armed=1;b.textContent='Clear all answers?';setTimeout(()=>{armed=0;b.textContent='New call'},4000);return}
+ armed=0;S={};save();b.textContent='New call';build();update();scrollTo(0,0)});
+build();update();
+}
+</script>
+</body>
+</html>
