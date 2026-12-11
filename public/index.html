@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Appointment flow chart</title>
-<meta name="claude:search" content="A fillable appointment flow chart for Medicare sales calls. Call sections run down the left and the agent types the client's answers on the right, from compliance through the needs assessment. The recommendation changes by route, turning 65, employer coverage or already on Medicare, with live pricing and a three-step close. Works like a dynamic call sheet or guided intake form.">
+<meta name="claude:search" content="A fillable appointment flow chart for Medicare sales calls. Call sections run down the left and the agent types the client's answers on the right, from scope of appointment through the needs assessment. The recommendation changes by route, turning 65, employer coverage or already on Medicare, with live pricing and a three-step close. Works like a dynamic call sheet or guided intake form.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -156,9 +156,6 @@ const FLOW=[
  {k:'client',l:'Client name',type:'txt'},
  {k:'agent',l:'Agent',type:'txt'},
  {k:'webinar',l:'Made it through the webinar?',cue:'Either way: the webinar is a general overview, and this call dives into their specific situation.',type:'opt',o:[['yes','Yes'],['part','Part of it'],['no','No']]}]},
-{id:'comp',t:'Compliance',rows:[
- {k:'recd',l:'Call recording disclosure',cue:'"This call is being recorded for quality and compliance purposes."',type:'chk',c:'Read'},
- {k:'disc',l:'Medicare disclaimer',cue:'We do not offer every plan in your area. Info is limited to the plans we represent. Medicare.gov or 1-800-MEDICARE for all options.',type:'chk',c:'Read'}]},
 {id:'elig',t:'Eligibility check',rows:[
  {k:'ab',l:'Medicare Parts A and B active?',cue:'Yes sends the call to the On Medicare route.',type:'opt',o:YN},
  {k:'own',l:'Makes their own healthcare decisions?',cue:'Must be yes to continue.',type:'opt',o:YN}]},
@@ -321,7 +318,7 @@ function update(){
  P('msd',fmt(u.ms.d));P('msc',fmt(u.ms.c));P('msr',fmt(u.ms.r));P('msu',u.a?`umbrella ${fmt(u.ms.u)}`:'no ancillary');P('mst',fmt(u.ms.t)+'/mo');
  P('mac',fmt(u.ma.c));P('mar',fmt(u.ma.r));P('mau',u.a?`umbrella ${fmt(u.ma.u)}`:'no ancillary');P('mat',fmt(u.ma.t)+'/mo');
  /* missing marks on visible required rows */
- const req=['recd','disc','ab','own','soa','zip','dob','work','chs'];
+ const req=['ab','own','soa','zip','dob','work','chs'];
  document.querySelectorAll('.row').forEach(el=>el.classList.toggle('miss',req.includes(el.dataset.rk)&&!S[el.dataset.rk]));
  /* nav done marks */
  FLOW.forEach(sec=>{const ks=sec.rows.filter(x=>x.k&&x.type!=='out').filter(x=>{const el=document.querySelector(`[data-rk="${x.k}"]`);return el&&!el.classList.contains('hide')});
@@ -338,8 +335,7 @@ function update(){
  const bad=[],warn=[];
  if(S.own==='no')bad.push('They don\'t make their own healthcare decisions. Stop and set the appointment with the decision maker.');
  if(S.soa==='no')bad.push('No scope of appointment permission. You can\'t discuss plans on this call.');
- const miss=[!S.recd&&'recording disclosure',!S.disc&&'Medicare disclaimer',S.soa!=='yes'&&S.soa!=='no'&&'scope of appointment'].filter(Boolean);
- if(miss.length&&(S.zip||S.dob||S.work))warn.push('Compliance not finished before the CNA: '+miss.join(', ')+'.');
+ if(S.soa!=='yes'&&S.soa!=='no'&&(S.zip||S.dob||S.work))warn.push('Scope of appointment not answered before the CNA.');
  if(S.medi==='yes')warn.push('Dual eligible (Medi-Cal or Medicaid): no ancillary products. Pitch Medicare only.');
  else if(noAnc())warn.push('California and 65 or older: no ancillary products. Pitch Medicare only.');
  $('#gates').innerHTML=(bad.length?`<div class="gate bad">Stop<ul>${bad.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'')+(warn.length?`<div class="gate warn">Heads up<ul>${warn.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'');}
