@@ -187,6 +187,7 @@ const FLOW=[
  {k:'partb',l:'Their Part B premium',cue:'From the income chart.',s:'notOnmed',type:'money'},
  {k:'wrap',l:'CNA wrapped',cue:'"So that wraps up the needs assessment. Now we\'re going to walk through your options and answer the questions you had at the beginning."',type:'chk',c:'Done'}]},
 {id:'rec',t:'Recommendation',out:'recHead',rows:[
+ {k:'routeOverride',l:'Route the recommendation',cue:'Pick where the call goes before you recommend. On Medicare skips the Part B and T65 steps.',type:'opt',o:[['t65','Part 2: T65'],['emp','Part 3: Employer'],['onmed','Part 4: On Medicare']],out:'routeNote'},
  /* ---- T65 ---- */
  {h:'Part 2, T65: Medicare education',s:'t65'},
  {k:'lean0',l:'Familiar with Med Supp vs Medicare Advantage? Leaning?',cue:'Leaning one way: Part A and B summary plus that education only. Not familiar: cover both.',s:'t65',type:'opt',o:[['ms','Leaning Med Supp'],['ma','Leaning Advantage'],['nf','Not familiar']]},
@@ -243,6 +244,7 @@ const OUT={
  zipNote:()=>S.zip?(isCA()?'<span class="hint warn">California zip. If they are 65 or older, pitch Medicare only, no ancillary.</span>':''):'',
  ageNote:()=>{const a=age(),d=dates();if(a===null)return'';return`<span class="hint">Age ${a}. Turns 65 on ${fd(d.b65)}. Medicare effective ${fd(d.eff)}.</span>`},
  empNote:()=>S.emp20==='no'?'<span class="hint warn">20 or fewer employees: Medicare is usually primary, so delaying Part B can bring a penalty. The script doesn\'t cover this case, so the call stays on Part 2, T65.</span>':'',
+ routeNote:()=>{const a=autoRoute(),n={t65:'Part 2, T65',emp:'Part 3, Employer',onmed:'Part 4, On Medicare'};return S.routeOverride?'':(a?`<span class="hint">Suggested from the CNA: ${n[a]}. Press a button to confirm or change it.</span>`:'')},
  recHead:()=>({t65:' · Part 2, T65',emp:' · Part 3, Employer',onmed:' · Part 4, On Medicare'}[route()]||' · finish the CNA'),
  t65Rec:()=>{const u=umb(),k=S.lean;if(!k)return'<span class="hint">Pick the way they lean to build the recommendation.</span>';
   const x=u[k];const name=k==='ms'?'Medicare Supplement Plan G plus a drug plan':'Medicare Advantage plan';
@@ -297,6 +299,7 @@ function build(){
  $('#routeSel').value=S.routeOverride||'';}
 function update(){
  const r=route();
+ $('#routeSel').value=S.routeOverride||'';document.querySelectorAll('input[data-k="routeOverride"]').forEach(x=>x.checked=x.value===(S.routeOverride||''));
  document.querySelectorAll('[data-s]').forEach(el=>{const s=el.dataset.s;let vis=!s||SHOW[s]();if(el.dataset.hf&&r===el.dataset.hf)vis=false;el.classList.toggle('hide',!vis)});
  document.querySelectorAll('[data-o]').forEach(el=>{const f=OUT[el.dataset.o];if(f)el.innerHTML=f()});
  /* pricing */
@@ -314,7 +317,7 @@ function update(){
   const a=document.querySelector(`[data-n="${sec.id}"]`);a.classList.toggle('done',ks.length>0&&ks.every(x=>S[x.k]))});
  /* chips */
  const a=age(),c=[];
- c.push(`<span class="chip route">${{t65:'Part 2: T65',emp:'Part 3: Employer',onmed:'Part 4: On Medicare'}[r]||'Route: finish CNA'}${S.routeOverride?' (set by hand)':''}</span>`);
+ c.push(`<span class="chip route">${{t65:'Part 2: T65',emp:'Part 3: Employer',onmed:'Part 4: On Medicare'}[r]||'Route: finish CNA'}${S.routeOverride?' (confirmed)':''}</span>`);
  if(S.client)c.push(`<span class="chip">${esc(S.client)}</span>`);
  if(a!==null)c.push(`<span class="chip">Age ${a}</span>`);
  if(isCA())c.push('<span class="chip">California</span>');
